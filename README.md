@@ -4,7 +4,7 @@ I started with an undergraduate Arduino maze robot, pruning its path as it learn
 
 At the University of Windsor, my MSc coursework moved from building a BiblioFinder search engine to selecting features for brain-tumor classification and exploring visual processing. In 2021, I researched mining multi-word product aspects from sequences of tweets. The MASM project here is a later Python reconstruction of that thesis method, not the original 2021 implementation.
 
-I then applied data science to practical problems at Geotab. This monorepo brings together projects from that longer path. I’m interested in reducing complexity in concrete ways: pruning a robot’s route, narrowing a feature set, or making a research workflow easier to inspect and run.
+ This monorepo brings together projects from that longer path. I’m interested in reducing complexity in concrete ways: pruning a robot’s route, narrowing a feature set, or making a research workflow easier to inspect and run.
 
 ## Projects
 
