@@ -1,0 +1,18 @@
+[project]
+name = "masm"
+version = "0.1.0"
+description = "Faithful reconstruction of Microblog Aspect Sequence Miner"
+requires-python = ">=3.10"
+dependencies = [
+    "nltk>=3.8",
+    "numpy>=1.24",
+    "scikit-learn>=1.3",
+    "vaderSentiment>=3.3",
+]
+
+[project.optional-dependencies]
+notebook = ["jupyter>=1.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
