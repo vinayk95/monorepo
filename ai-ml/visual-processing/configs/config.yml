@@ -1,0 +1,8 @@
+# Paths are relative to the project root unless an absolute path is supplied.
+images:
+  left: assets/LeftView.gif
+  right: assets/RightView.gif
+
+calibration:
+  points_2d: data/2D.txt
+  points_3d: data/3D.txt

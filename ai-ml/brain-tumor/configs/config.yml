@@ -1,0 +1,21 @@
+data:
+  features: data/data_log2CNA.txt
+  clinical: data/data_clinical_sample.txt
+  cohorts:
+    two:
+      excluded_tumor_types: [Low-Grade Glioma, Oligoastrocytoma]
+    three:
+      excluded_tumor_types: [Low-Grade Glioma]
+  included_tumor_types: null
+analysis:
+  random_state: 42
+  test_size: 0.2
+  cv_folds: 20
+  feature_selection_estimators: 100
+  ica_components: 20
+  include_xgboost: false
+output:
+  results: results/classification.json
+mrmr:
+  n_splits: 10
+  selected_features: 10
