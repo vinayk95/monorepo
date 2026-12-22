@@ -15,11 +15,13 @@ workspace/
 │   └── biogas-monitoring/ # Biogas monitoring and reporting
 ├── games/
 │   └── pop-the-bubble/    # Lua game
-└── ai-ml/
-    ├── search-engine/     # BiblioFinder and information retrieval
-    ├── brain-tumor/       # Classification and feature selection
-    ├── visual-processing/ # Camera calibration and epipolar geometry
-    └── masm/              # Python reconstruction of 2021 thesis research
+├── ai-ml/
+│   ├── search-engine/     # BiblioFinder and information retrieval
+│   ├── brain-tumor/       # Classification and feature selection
+│   ├── visual-processing/ # Camera calibration and epipolar geometry
+│   └── masm/              # Python reconstruction of 2021 thesis research
+└── web/
+    └── ontario-charge/    # Southern Ontario EV trip planner
 ```
 
 - [Arduino projects](hardware/arduino-projects/)
@@ -29,3 +31,4 @@ workspace/
 - [Brain-tumor classification](ai-ml/brain-tumor/)
 - [Visual processing](ai-ml/visual-processing/)
 - [MASM reconstruction](ai-ml/masm/)
+- [Ontario Charge EV planner](web/ontario-charge/)

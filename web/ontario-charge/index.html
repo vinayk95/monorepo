@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Current, Ontario EV trip planner</title>
+  <meta name="description" content="Plan EV charging stops across Ontario using NRCan/AFDC station records and Natural Resources Canada vehicle specs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23183d32'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-size='21' fill='%23d8ed9c'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mobile-view="planner">
+  <header>
+    <a class="brand" href="./"><span class="brandmark">ϟ</span> current<span class="region">ONTARIO</span></a>
+    <button id="about" type="button">Data &amp; methodology</button>
+  </header>
+
+  <nav class="mobiletabs" aria-label="Switch view">
+    <button type="button" data-view="planner" class="active">Planner</button>
+    <button type="button" data-view="explore">Map &amp; stations</button>
+  </nav>
+
+  <main>
+    <aside>
+      <div class="intro">
+        <h1>Ontario EV trip planner</h1>
+        <p>NRCan/AFDC public stations across Ontario with adaptive charging targets.</p>
+      </div>
+
+      <form id="planner">
+        <section>
+          <h2>Vehicle</h2>
+          <div class="two">
+            <label>Make<select id="make"></select></label>
+            <label>Year<select id="year"></select></label>
+          </div>
+          <label>Model<select id="model"></select></label>
+          <div id="compat" class="compat"></div>
+          <small id="catalogNote">NRCan Canadian EV catalog · native connectors</small>
+        </section>
+
+        <section>
+          <h2>Route</h2>
+          <div class="journey two-eq">
+            <label>Origin<input id="origin" required value="Kitchener" list="cities" placeholder="Ontario city or address"></label>
+            <label>Destination<input id="destination" required value="Niagara Falls" list="cities" placeholder="Ontario city or address"></label>
+          </div>
+          <datalist id="cities">
+            <option>Kitchener</option>
+            <option>Waterloo</option>
+            <option>Toronto</option>
+            <option>Niagara Falls</option>
+            <option>London</option>
+            <option>Ottawa</option>
+          </datalist>
+
+          <div class="batterylabel">
+            <label for="battery">Starting battery</label>
+            <strong><output id="batteryOut">60</output>%</strong>
+          </div>
+          <input id="battery" type="range" min="1" max="100" value="60">
+          <div class="rangeends"><span>1%</span><span>100%</span></div>
+
+          <div class="presets" role="group" aria-label="Ontario driving conditions">
+            <button type="button" class="preset active" data-factor="0.8">Mild 80%</button>
+            <button type="button" class="preset" data-factor="0.7">Highway 70%</button>
+            <button type="button" class="preset" data-factor="0.6">Winter 60%</button>
+          </div>
+
+          <div class="routeopts">
+            <label class="toggle"><input type="checkbox" id="roundTrip"> Round trip</label>
+            <details>
+              <summary>Range &amp; reserve (<span id="assumptionsSummary">334 km · 15%</span>)</summary>
+              <div class="two-eq details-grid">
+                <label>Effective range (km)<input id="range" type="number" min="50" max="1200" value="334" required></label>
+                <label>Min arrival reserve (%)<input id="reserve" type="number" min="5" max="40" value="15" required></label>
+              </div>
+              <p>Default range is 80% of NRCan rated range. Use Highway (70%) or Winter (60%) presets for cold or fast highway legs.</p>
+            </details>
+          </div>
+        </section>
+
+        <button class="primary" id="plan" type="submit">Plan route</button>
+      </form>
+
+      <div id="results" aria-live="polite"></div>
+
+      <footer>
+        <span>Ontario public charging · Kitchener · Toronto · Niagara · London · Ottawa</span>
+      </footer>
+    </aside>
+
+    <div class="explore">
+      <div class="maptoolbar">
+        <h2>Station map</h2>
+        <span class="status" id="sourceStatus"><i></i> NRCan/AFDC snapshot</span>
+      </div>
+
+      <div class="mapwrap">
+        <div id="map" aria-label="Interactive charging station map"></div>
+        <div class="citychips">
+          <button type="button" data-city="Kitchener">Kitchener</button>
+          <button type="button" data-city="Waterloo">Waterloo</button>
+          <button type="button" data-city="Toronto">Toronto</button>
+          <button type="button" data-city="Niagara Falls">Niagara Falls</button>
+          <button type="button" data-city="London">London</button>
+          <button type="button" data-city="Ottawa">Ottawa</button>
+        </div>
+        <div class="legend">
+          <span><i class="dot fast"></i> DC fast (50+ kW)</span>
+          <span><i class="dot l2"></i> Level 2</span>
+          <span><i class="dot gray"></i> Other / restricted</span>
+          <span><i class="dot stop"></i> Planned stop</span>
+        </div>
+      </div>
+
+      <div class="stationhead">
+        <div>
+          <h2 id="stationsHeading">Stations in view</h2>
+          <p id="count" aria-live="polite">Loading station records…</p>
+        </div>
+        <div class="filters">
+          <label class="toggle"><input type="checkbox" id="compatible" checked> Compatible only</label>
+          <label class="toggle"><input type="checkbox" id="fastOnly"> Fast (50+ kW)</label>
+          <label class="toggle"><input type="checkbox" id="freeOnly"> Free only</label>
+          <label class="toggle"><input type="checkbox" id="publicOnly"> Public access only</label>
+        </div>
+      </div>
+
+      <p class="notice" id="dataNote">Station records are snapshot data. Live stall occupancy is not provided.</p>
+      <div id="stations" class="cards"></div>
+    </div>
+  </main>
+
+  <dialog id="details">
+    <button class="close" type="button" aria-label="Close dialog">×</button>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <script src="vendor/leaflet.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
